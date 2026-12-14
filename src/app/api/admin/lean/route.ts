@@ -1,16 +1,15 @@
 import { LeanWorker } from "@/lib/lean";
+import { isAdminRequest } from "@/lib/admin-auth";
 
 export const maxDuration = 300;
 
 // Health check for the Lean checker. Also used by the daily cron to keep the snapshot in use.
-// GET /api/admin/lean?key=SECRET            -> boots the snapshot and checks a tiny proof
-// GET /api/admin/lean?key=SECRET&resnapshot=1 -> also saves a never-expiring copy of the snapshot
+// Header: Authorization: Bearer $PROOFSNAP_ADMIN_SECRET (or $CRON_SECRET, which Vercel cron sends)
+// GET /api/admin/lean              -> boots the snapshot and checks a tiny proof
+// GET /api/admin/lean?resnapshot=1 -> also saves a never-expiring copy of the snapshot
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  const auth = req.headers.get("authorization");
-  const okCron = process.env.CRON_SECRET && auth === `Bearer ${process.env.CRON_SECRET}`;
-  const okKey = process.env.PROOFSNAP_ADMIN_SECRET && url.searchParams.get("key") === process.env.PROOFSNAP_ADMIN_SECRET;
-  if (!okCron && !okKey) return Response.json({ error: "unauthorized" }, { status: 401 });
+  if (!isAdminRequest(req, { allowCron: true })) return Response.json({ error: "unauthorized" }, { status: 401 });
 
   const t0 = Date.now();
   const worker = await LeanWorker.start();

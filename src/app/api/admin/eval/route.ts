@@ -1,13 +1,15 @@
 import { checkProof, type ProgressEvent } from "@/lib/pipeline";
 import { EVAL_CASES } from "@/lib/eval-cases";
+import { isAdminRequest } from "@/lib/admin-auth";
 
 export const maxDuration = 300;
 
-// GET /api/admin/eval?key=SECRET&sample=<id>   or   &text=<url-encoded proof>
+// GET /api/admin/eval?sample=<id>   or   ?text=<url-encoded proof>
+// Header: Authorization: Bearer $PROOFSNAP_ADMIN_SECRET
 // Runs the full pipeline and returns the final result as JSON (for testing and evals).
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  if (!process.env.PROOFSNAP_ADMIN_SECRET || url.searchParams.get("key") !== process.env.PROOFSNAP_ADMIN_SECRET) {
+  if (!isAdminRequest(req)) {
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
   const id = url.searchParams.get("case") ?? url.searchParams.get("sample");
