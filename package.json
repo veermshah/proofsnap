@@ -12,6 +12,7 @@
     "@ai-sdk/anthropic": "^4.0.107",
     "@vercel/sandbox": "^4.1.0",
     "ai": "^7.0.178",
+    "botid": "^1.5.15",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -26,5 +27,8 @@
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
+  },
+  "overrides": {
+    "zod": "$zod"
   }
 }

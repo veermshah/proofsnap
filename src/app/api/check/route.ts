@@ -1,3 +1,4 @@
+import { checkBotId } from "botid/server";
 import { checkProof, type ProgressEvent } from "@/lib/pipeline";
 
 export const maxDuration = 300;
@@ -6,6 +7,10 @@ const MAX_IMAGE_CHARS = 8_000_000; // ~6 MB image as base64
 const MAX_TEXT_CHARS = 8_000;
 
 export async function POST(req: Request) {
+  // Every check boots a 4-vCPU sandbox and several model calls, so scripts and headless browsers stop here.
+  const { isBot } = await checkBotId();
+  if (isBot) return Response.json({ error: "Access denied." }, { status: 403 });
+
   let body: { text?: string; image?: string };
   try {
     body = await req.json();
@@ -35,7 +40,8 @@ export async function POST(req: Request) {
         await checkProof({ text, image }, send);
       } catch (err) {
         console.error(err);
-        send({ type: "error", message: err instanceof Error ? err.message : "Something went wrong." });
+        // Internal errors (model provider, sandbox) can carry account or infra details: keep them in logs only.
+        send({ type: "error", message: "Something went wrong. Please try again." });
       } finally {
         controller.close();
       }
