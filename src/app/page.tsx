@@ -149,7 +149,7 @@ export default function Home() {
           <button
             disabled={!canSubmit}
             onClick={() => run(mode === "photo" ? { image: image! } : { text })}
-            className="rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+            className="shrink-0 whitespace-nowrap rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {busy ? "Checking…" : "Check my proof"}
           </button>
