@@ -5,6 +5,15 @@ export const maxDuration = 300;
 const MAX_IMAGE_CHARS = 8_000_000; // ~6 MB image as base64
 const MAX_TEXT_CHARS = 8_000;
 
+/** Billing, quota and credential problems are ours, not the visitor's: log them, don't show them. */
+function publicMessage(err: unknown): string {
+  const message = err instanceof Error ? err.message : "";
+  if (/credit|billing|free tier|quota|rate limit|unauthori[sz]ed|authentication|api key|vercel\.com/i.test(message)) {
+    return "The proof checker is unavailable right now. Please try again later.";
+  }
+  return message || "Something went wrong.";
+}
+
 export async function POST(req: Request) {
   let body: { text?: string; image?: string };
   try {
@@ -35,7 +44,7 @@ export async function POST(req: Request) {
         await checkProof({ text, image }, send);
       } catch (err) {
         console.error(err);
-        send({ type: "error", message: err instanceof Error ? err.message : "Something went wrong." });
+        send({ type: "error", message: publicMessage(err) });
       } finally {
         controller.close();
       }
