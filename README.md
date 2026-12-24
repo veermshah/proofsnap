@@ -2,6 +2,10 @@
 
 Snap a photo of a handwritten proof. ProofSnap translates each step into Lean 4, the Lean proof checker verifies every step, and you see exactly where the logic breaks.
 
+[![A pencil doodle in a hard hat jumps on each step of a handwritten proof and falls through step 2](docs/film-preview.webp)](https://www.veermshah.com/projects/proofsnap/#film)
+
+[Watch the film with sound](https://www.veermshah.com/projects/proofsnap/#film) (0:45).
+
 ## How it works
 
 1. **Read.** A vision model transcribes the theorem and splits the proof into numbered steps, without fixing anything.
